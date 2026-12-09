@@ -60,26 +60,25 @@ else
 fi
 mkdir -p certs ca backups
 # The containers run as uid 10001; backups are written by them, so the
-# backups directory must belong to that uid. Running install.sh as a
-# non-root user (the normal case, and how CI runs it) used to skip the
-# chown entirely, leaving a root-owned or user-owned 700 directory the
-# backup container could not write to.
+# backups directory must belong to that uid. Two traps here:
+#  - Running install.sh as a non-root user (the normal case, and how CI
+#    runs it) cannot chown directly; sudo is needed.
+#  - The mode must be set BEFORE the chown: once the directory belongs
+#    to uid 10001, the installing user no longer owns it and chmod
+#    fails. 755 (not the mkdir default under a strict umask) so the
+#    host user can list the directory and verify a backup landed; the
+#    backup files themselves are written mode 600 by backup.py.
+chmod 755 backups 2>/dev/null || true
 if ! chown 10001:10001 backups 2>/dev/null; then
   if command -v sudo >/dev/null 2>&1; then
     sudo chown 10001:10001 backups || true
   fi
 fi
 if [ "$(stat -c %u backups 2>/dev/null || echo x)" != "10001" ]; then
-  # Last resort: group/other write so the backup container can write.
+  # Still ours, so chmod works: open it up so the container can write.
   chmod 777 backups 2>/dev/null || true
   say "WARNING: could not chown backups to uid 10001; made it world-writable so backups can run"
-else
-  # 755, not 700: the backup files themselves are written mode 600 by
-  # backup.py, and the host user (and CI) must be able to list the
-  # directory to verify a backup landed.
-  chmod 755 backups 2>/dev/null || true
 fi
-echo "DEBUG after chown block: $(stat -c '%a %u %g' backups)"
 
 # Read .env, but let variables already set by the caller win — the same
 # precedence docker compose applies (e.g. NOTEVOICE_IMAGE=registry/x ./install.sh).
@@ -102,7 +101,6 @@ fi
 
 say "Starting NoteVoice"
 docker compose up -d
-echo "DEBUG after compose up: $(stat -c '%a %u %g' backups)"
 for _ in $(seq 1 90); do
   state=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q gateway)" 2>/dev/null || echo starting)
   [ "$state" = healthy ] && break

@@ -149,7 +149,6 @@ jobs:
           test "$($C -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BOB" $B/api/v1/meetings/$MID)" = 404
           test "$($C -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BOB" $B/api/v1/keys)" = 403
           docker compose run --rm -T backup python /app/backup.py
-          id; ls -ld backups; stat -c '%a %u %g %n' backups backups/* || true
           ls backups/notevoice-*.tar.gz
           docker compose down -v
 
