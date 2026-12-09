@@ -75,6 +75,18 @@ studio). Both upstream codebases are included in `upstream/` for reference.
 
 ---
 
+## Screenshots
+
+The web console, running locally in Docker. Everything shown is on-device: no account, no cloud.
+
+![Home: your local meeting and voice workspace](docs/screenshots/home.png)
+
+![Voices: presets and cloned voices with personas](docs/screenshots/voices.png)
+
+![Models: open-source models on this machine, download, verify, go offline](docs/screenshots/models.png)
+
+![Models catalogue: writing models, runtime, and offline model packs](docs/screenshots/models-catalogue.png)
+
 ## How it's built
 
 ```
