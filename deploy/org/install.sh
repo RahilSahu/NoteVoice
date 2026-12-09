@@ -74,7 +74,10 @@ if [ "$(stat -c %u backups 2>/dev/null || echo x)" != "10001" ]; then
   chmod 777 backups 2>/dev/null || true
   say "WARNING: could not chown backups to uid 10001; made it world-writable so backups can run"
 else
-  chmod 700 backups 2>/dev/null || true
+  # 755, not 700: the backup files themselves are written mode 600 by
+  # backup.py, and the host user (and CI) must be able to list the
+  # directory to verify a backup landed.
+  chmod 755 backups 2>/dev/null || true
 fi
 
 # Read .env, but let variables already set by the caller win — the same
