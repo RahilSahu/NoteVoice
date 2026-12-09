@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "NoteVoice",
+  "version": "0.3.0",
+  "identifier": "ai.notevoice.desktop",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null,
+      "capabilities": ["main"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage", "nsis", "msi", "dmg", "app"],
+    "category": "Productivity",
+    "shortDescription": "Private meeting notes and a local voice studio",
+    "longDescription": "Records and transcribes meetings, writes summaries, clones voices, dubs videos and dictates into any app — entirely on this computer, with open-source models you download once.",
+    "copyright": "MIT licensed. Includes MIT-licensed work from Meetily and Voicebox.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "resources": { "../../ui/": "ui/" },
+    "externalBin": ["binaries/notevoice-engine"],
+    "linux": {
+      "deb": { "depends": ["libasound2", "libwebkit2gtk-4.1-0", "libayatana-appindicator3-1", "ffmpeg"] },
+      "appimage": { "bundleMediaFramework": true }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "entitlements": "entitlements.plist",
+      "infoPlist": "Info.plist"
+    },
+    "windows": {
+      "nsis": { "installMode": "currentUser" },
+      "webviewInstallMode": { "type": "downloadBootstrapper" }
+    }
+  },
+  "plugins": {}
+}

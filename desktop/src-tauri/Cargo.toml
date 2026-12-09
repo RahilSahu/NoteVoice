@@ -1,0 +1,48 @@
+[package]
+name = "notevoice-desktop"
+version = "0.3.0"
+description = "NoteVoice desktop app: private meeting intelligence and a local voice studio"
+edition = "2021"
+license = "MIT"
+rust-version = "1.88"
+
+# Built separately from the server workspace: it needs WebView system
+# libraries that headless servers and CI test jobs do not have.
+[workspace]
+
+[lib]
+name = "notevoice_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow = "1"
+arboard = "3"
+cpal = "0.15"
+enigo = "0.2"
+getrandom = "0.2"
+notevoice-core = { path = "../../crates/notevoice-core" }
+notevoice-server = { path = "../../crates/notevoice-server" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls-native-roots"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-single-instance = "2"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[features]
+# Bundles the console into the binary's protocol handler for `tauri build`.
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

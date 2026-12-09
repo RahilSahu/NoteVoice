@@ -1,0 +1,35 @@
+# build output
+native/build/
+target/
+engine/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+node_modules/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+# frozen engine sidecars are built per OS (scripts/build-engine-sidecar.py)
+desktop/src-tauri/binaries/notevoice-engine-*
+desktop/src-tauri/engine-windows/
+desktop/src-tauri/ffmpeg-windows/
+deploy/org/.env
+deploy/org/backups/
+deploy/org/certs/*
+deploy/org/ca/*
+deploy/org/notevoice-root-ca.crt
+deploy/endpoint/.env
+
+# local runtime state (never commit voice data, transcripts or keys)
+data/
+*.wav
+*.mp3
+*.m4a
+.env
+.env.local
+*.db
+*.db-wal
+*.db-shm
+.notevoice-data/

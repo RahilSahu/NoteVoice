@@ -1,0 +1,926 @@
+{
+ "chatterbox-multilingual": {
+  "files": [
+   {
+    "git_sha1": "d77891f84ca1db0d6f7058a4ee081d4bb0bfe88e",
+    "path": "Cangjie5_TC.json",
+    "sha256": "",
+    "size": 1920163
+   },
+   {
+    "git_sha1": "",
+    "path": "conds.pt",
+    "sha256": "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e",
+    "size": 107374
+   },
+   {
+    "git_sha1": "d27fb3f2fd38ca39b7bbfbf83a13b3c617e551df",
+    "path": "grapheme_mtl_merged_expanded_v1.json",
+    "sha256": "",
+    "size": 69989
+   },
+   {
+    "git_sha1": "54c8910a05341d2131a30256705f4fdb703f8ffa",
+    "path": "mtl_tokenizer.json",
+    "sha256": "",
+    "size": 68125
+   },
+   {
+    "git_sha1": "",
+    "path": "s3gen.pt",
+    "sha256": "9b9ff07e60b20c136e2b1b3d7563a24604e8d2c4c267888d1ee929dd0151d2a3",
+    "size": 1057165844
+   },
+   {
+    "git_sha1": "",
+    "path": "t3_mtl23ls_v2.safetensors",
+    "sha256": "b1237586127ce98e7800a68e49938eb5092846862aabcb6e17b2fda7889a6c75",
+    "size": 2143989752
+   },
+   {
+    "git_sha1": "abd07c710243ba89bf1b21780e7c37ddde92334e",
+    "path": "tokenizer.json",
+    "sha256": "",
+    "size": 25470
+   },
+   {
+    "git_sha1": "",
+    "path": "ve.pt",
+    "sha256": "4b16d836bc598509860f6fa068165a8bb5e9ac84f05582dfcf278a5a372879f1",
+    "size": 5698626
+   }
+  ],
+  "repo": "ResembleAI/chatterbox",
+  "revision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18"
+ },
+ "chatterbox-turbo": {
+  "files": [
+   {
+    "git_sha1": "fd85325cdfafc690469b6f0e8aeb5cf4649c1450",
+    "path": "added_tokens.json",
+    "sha256": "",
+    "size": 418
+   },
+   {
+    "git_sha1": "",
+    "path": "conds.pt",
+    "sha256": "b1852099306fd6a7814eb9d0bd10186caba7249596cc23868f78a0eefbfa5033",
+    "size": 169454
+   },
+   {
+    "git_sha1": "226b0752cac7789c48f0cb3ec53eda48b7be36cc",
+    "path": "merges.txt",
+    "sha256": "",
+    "size": 456318
+   },
+   {
+    "git_sha1": "",
+    "path": "s3gen.safetensors",
+    "sha256": "2b78103c654207393955e4900aac14a12de8ef25f4b09424f1ef91941f161d4e",
+    "size": 1056484620
+   },
+   {
+    "git_sha1": "",
+    "path": "s3gen_meanflow.safetensors",
+    "sha256": "d65cb687a2ed581ee6cc297e919ffefa63386944f42364ae13b78a594945514f",
+    "size": 1064875036
+   },
+   {
+    "git_sha1": "b2d2dbc845800c78fe98656af927d831ab4ff7b7",
+    "path": "special_tokens_map.json",
+    "sha256": "",
+    "size": 470
+   },
+   {
+    "git_sha1": "",
+    "path": "t3_turbo_v1.safetensors",
+    "sha256": "fcf1f8c1d651bb7e3acd69ee5be269b4ac10c02980b7708213d598bc9f7cdf87",
+    "size": 1915480052
+   },
+   {
+    "git_sha1": "ff62b05c534a082aa5c5399c98986b8450205cc8",
+    "path": "t3_turbo_v1.yaml",
+    "sha256": "",
+    "size": 8457
+   },
+   {
+    "git_sha1": "58bc759ea7dab3dd5442f0500e493f170eeba67f",
+    "path": "tokenizer_config.json",
+    "sha256": "",
+    "size": 3878
+   },
+   {
+    "git_sha1": "",
+    "path": "ve.safetensors",
+    "sha256": "f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c",
+    "size": 5695784
+   },
+   {
+    "git_sha1": "a15dd0028acd1dd2c1c2394c80e1de8f3f12a0e4",
+    "path": "vocab.json",
+    "sha256": "",
+    "size": 999186
+   }
+  ],
+  "repo": "ResembleAI/chatterbox-turbo",
+  "revision": "749d1c1a46eb10492095d68fbcf55691ccf137cd"
+ },
+ "faster-whisper-base": {
+  "files": [
+   {
+    "git_sha1": "867cf1a0fece1394e01d55e287ba2f09a577c046",
+    "path": "config.json",
+    "sha256": "",
+    "size": 2309
+   },
+   {
+    "git_sha1": "",
+    "path": "model.bin",
+    "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9",
+    "size": 145217532
+   },
+   {
+    "git_sha1": "7818adb6de9fa3064d3ff81226fdd675be1f6344",
+    "path": "tokenizer.json",
+    "sha256": "",
+    "size": 2203239
+   },
+   {
+    "git_sha1": "c9074644d9d1205686f16d411564729461324b75",
+    "path": "vocabulary.txt",
+    "sha256": "",
+    "size": 459861
+   }
+  ],
+  "repo": "Systran/faster-whisper-base",
+  "revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66"
+ },
+ "faster-whisper-distil-large-v3": {
+  "files": [
+   {
+    "git_sha1": "499468d516090aee836412556ca759be4e9e73f7",
+    "path": "config.json",
+    "sha256": "",
+    "size": 2690
+   },
+   {
+    "git_sha1": "",
+    "path": "model.bin",
+    "sha256": "b79368e19b6623813609431a6e5ee309a71506701ebc49fd7820e692dec7c5f5",
+    "size": 1512927867
+   },
+   {
+    "git_sha1": "931c77a740890c46365c7ae0c9d350ba3cca908f",
+    "path": "preprocessor_config.json",
+    "sha256": "",
+    "size": 340
+   },
+   {
+    "git_sha1": "3a5e2ba63acdcac9a19ba56cf9bd27f185bfff61",
+    "path": "tokenizer.json",
+    "sha256": "",
+    "size": 2480617
+   },
+   {
+    "git_sha1": "0adcd01e7c237205d593b707e66dd5d7bc785d2d",
+    "path": "vocabulary.json",
+    "sha256": "",
+    "size": 1068114
+   }
+  ],
+  "repo": "Systran/faster-distil-whisper-large-v3",
+  "revision": "c3058b475261292e64a0412df1d2681c06260fab"
+ },
+ "faster-whisper-large-v3": {
+  "files": [
+   {
+    "git_sha1": "75336feae814999bae6ccccdecf177639ffc6f9d",
+    "path": "config.json",
+    "sha256": "",
+    "size": 2394
+   },
+   {
+    "git_sha1": "",
+    "path": "model.bin",
+    "sha256": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1",
+    "size": 3087284237
+   },
+   {
+    "git_sha1": "931c77a740890c46365c7ae0c9d350ba3cca908f",
+    "path": "preprocessor_config.json",
+    "sha256": "",
+    "size": 340
+   },
+   {
+    "git_sha1": "3a5e2ba63acdcac9a19ba56cf9bd27f185bfff61",
+    "path": "tokenizer.json",
+    "sha256": "",
+    "size": 2480617
+   },
+   {
+    "git_sha1": "0adcd01e7c237205d593b707e66dd5d7bc785d2d",
+    "path": "vocabulary.json",
+    "sha256": "",
+    "size": 1068114
+   }
+  ],
+  "repo": "Systran/faster-whisper-large-v3",
+  "revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478"
+ },
+ "faster-whisper-large-v3-turbo": {
+  "files": [
+   {
+    "git_sha1": "0351d1d6870005e865747b781b5d7c23ea0459cd",
+    "path": "config.json",
+    "sha256": "",
+    "size": 2263
+   },
+   {
+    "git_sha1": "",
+    "path": "model.bin",
+    "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+    "size": 1617884929
+   },
+   {
+    "git_sha1": "931c77a740890c46365c7ae0c9d350ba3cca908f",
+    "path": "preprocessor_config.json",
+    "sha256": "",
+    "size": 340
+   },
+   {
+    "git_sha1": "17456db595adc78a973f97d69d8cb50bc87c0b1c",
+    "path": "tokenizer.json",
+    "sha256": "",
+    "size": 2710337
+   },
+   {
+    "git_sha1": "0adcd01e7c237205d593b707e66dd5d7bc785d2d",
+    "path": "vocabulary.json",
+    "sha256": "",
+    "size": 1068114
+   }
+  ],
+  "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+  "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
+ },
+ "faster-whisper-medium": {
+  "files": [
+   {
+    "git_sha1": "242aa06a480a7b5509375c645097e87af5136774",
+    "path": "config.json",
+    "sha256": "",
+    "size": 2257
+   },
+   {
+    "git_sha1": "",
+    "path": "model.bin",
+    "sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae",
+    "size": 1527906378
+   },
+   {
+    "git_sha1": "7818adb6de9fa3064d3ff81226fdd675be1f6344",
+    "path": "tokenizer.json",
+    "sha256": "",
+    "size": 2203239
+   },
+   {
+    "git_sha1": "c9074644d9d1205686f16d411564729461324b75",
+    "path": "vocabulary.txt",
+    "sha256": "",
+    "size": 459861
+   }
+  ],
+  "repo": "Systran/faster-whisper-medium",
+  "revision": "08e178d48790749d25932bbc082711ddcfdfbc4f"
+ },
+ "faster-whisper-small": {
+  "files": [
+   {
+    "git_sha1": "e5047537059bd8f182d9ca64c470201585015187",
+    "path": "config.json",
+    "sha256": "",
+    "size": 2370
+   },
+   {
+    "git_sha1": "",
+    "path": "model.bin",
+    "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+    "size": 483546902
+   },
+   {
+    "git_sha1": "7818adb6de9fa3064d3ff81226fdd675be1f6344",
+    "path": "tokenizer.json",
+    "sha256": "",
+    "size": 2203239
+   },
+   {
+    "git_sha1": "c9074644d9d1205686f16d411564729461324b75",
+    "path": "vocabulary.txt",
+    "sha256": "",
+    "size": 459861
+   }
+  ],
+  "repo": "Systran/faster-whisper-small",
+  "revision": "536b0662742c02347bc0e980a01041f333bce120"
+ },
+ "faster-whisper-tiny": {
+  "files": [
+   {
+    "git_sha1": "3baa18e2b321a2f489614607852a729fcd516480",
+    "path": "config.json",
+    "sha256": "",
+    "size": 2249
+   },
+   {
+    "git_sha1": "",
+    "path": "model.bin",
+    "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1",
+    "size": 75538270
+   },
+   {
+    "git_sha1": "7818adb6de9fa3064d3ff81226fdd675be1f6344",
+    "path": "tokenizer.json",
+    "sha256": "",
+    "size": 2203239
+   },
+   {
+    "git_sha1": "c9074644d9d1205686f16d411564729461324b75",
+    "path": "vocabulary.txt",
+    "sha256": "",
+    "size": 459861
+   }
+  ],
+  "repo": "Systran/faster-whisper-tiny",
+  "revision": "d90ca5fe260221311c53c58e660288d3deb8d356"
+ },
+ "luxtts": {
+  "files": [
+   {
+    "git_sha1": "013bd157061a155827570f829f850e8ca6832a00",
+    "path": "config.json",
+    "sha256": "",
+    "size": 697
+   },
+   {
+    "git_sha1": "",
+    "path": "fm_decoder.onnx",
+    "sha256": "4510d4f5f049f14ef80207fca695e13c820e2cea61635f402954950bc62b1e3c",
+    "size": 477534010
+   },
+   {
+    "git_sha1": "",
+    "path": "fm_decoder_int8.onnx",
+    "sha256": "3cc2e08a96610d7ea1b227398e97cdbbe0414499741d3aec0b8113db2a2ab251",
+    "size": 124657100
+   },
+   {
+    "git_sha1": "",
+    "path": "model.pt",
+    "sha256": "745855037478eb888cfa7a3603c1aa9f663f22a72d94cc1c37787228ff422095",
+    "size": 491318136
+   },
+   {
+    "git_sha1": "",
+    "path": "text_encoder.onnx",
+    "sha256": "495eca2d5f8a911f5c361bcce5bd55cdd2508ccdd26ce3e9bf1d3c29eb974861",
+    "size": 17633735
+   },
+   {
+    "git_sha1": "",
+    "path": "text_encoder_int8.onnx",
+    "sha256": "f2de9a761a85e5ddd125dee6e05bad1c7ee92c11b83b4d775dab216a6aa41379",
+    "size": 5570211
+   },
+   {
+    "git_sha1": "3ef098352493407e31b57858f71a9e09a3a65198",
+    "path": "tokens.txt",
+    "sha256": "",
+    "size": 2570
+   },
+   {
+    "git_sha1": "b8ccfab8b62a9a1bc5f190e4623d75a119263dc5",
+    "path": "vocoder/config.yaml",
+    "sha256": "",
+    "size": 752
+   },
+   {
+    "git_sha1": "",
+    "path": "vocoder/vocos.bin",
+    "sha256": "116b9875a0369d6a0156d752b4548121fe75fdc81d39943e81c46ac9bfa72d11",
+    "size": 63972079
+   }
+  ],
+  "repo": "YatharthS/LuxTTS",
+  "revision": "527f245a276a0eb42ea103a7a512bcfd771eb9b6"
+ },
+ "omnivoice": {
+  "files": [
+   {
+    "git_sha1": "000139f87ffdc03106fc422a3bd3cebebb9808b3",
+    "path": "audio_tokenizer/LICENSE",
+    "sha256": "",
+    "size": 9171
+   },
+   {
+    "git_sha1": "3f9e5ee43d2134dfdc1e38055fbcb24a18af1635",
+    "path": "audio_tokenizer/config.json",
+    "sha256": "",
+    "size": 2531
+   },
+   {
+    "git_sha1": "",
+    "path": "audio_tokenizer/model.safetensors",
+    "sha256": "fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d",
+    "size": 805665628
+   },
+   {
+    "git_sha1": "aa7431e986f9e13157c60e04be8f52501b718254",
+    "path": "audio_tokenizer/preprocessor_config.json",
+    "sha256": "",
+    "size": 206
+   },
+   {
+    "git_sha1": "01be9b307daa2d425f7c168c9fb145a286e0afb4",
+    "path": "chat_template.jinja",
+    "sha256": "",
+    "size": 4168
+   },
+   {
+    "git_sha1": "dd518e816a5c4c8eba90820bb7efa49ceafbe223",
+    "path": "config.json",
+    "sha256": "",
+    "size": 2238
+   },
+   {
+    "git_sha1": "",
+    "path": "model.safetensors",
+    "sha256": "730839316de585f4c8298ec0e1712efc10fb19c6fa4e36eb741cb8d51ebcf6aa",
+    "size": 2450344112
+   },
+   {
+    "git_sha1": "",
+    "path": "tokenizer.json",
+    "sha256": "408f669b7e2b045fdf54201d815bd364e6667dbd845115da81239c40bc6dcfd1",
+    "size": 11423986
+   },
+   {
+    "git_sha1": "a7fb6f8558cce2a23d4cbb186a4a740bd2d9d481",
+    "path": "tokenizer_config.json",
+    "sha256": "",
+    "size": 533
+   }
+  ],
+  "repo": "k2-fsa/OmniVoice",
+  "revision": "3fc979d1cd72492cd679c5ac2611e0d7ac047ba1"
+ },
+ "parakeet-tdt-0.6b-v3": {
+  "files": [
+   {
+    "git_sha1": "02a773005666393de591dfd55230b778da1653d8",
+    "path": "config.json",
+    "sha256": "",
+    "size": 97
+   },
+   {
+    "git_sha1": "",
+    "path": "decoder_joint-model.int8.onnx",
+    "sha256": "eea7483ee3d1a30375daedc8ed83e3960c91b098812127a0d99d1c8977667a70",
+    "size": 18202004
+   },
+   {
+    "git_sha1": "",
+    "path": "encoder-model.int8.onnx",
+    "sha256": "6139d2fa7e1b086097b277c7149725edbab89cc7c7ae64b23c741be4055aff09",
+    "size": 652183999
+   },
+   {
+    "git_sha1": "",
+    "path": "nemo128.onnx",
+    "sha256": "a9fde1486ebfcc08f328d75ad4610c67835fea58c73ba57e3209a6f6cf019e9f",
+    "size": 139764
+   },
+   {
+    "git_sha1": "fc43e1c723e262df60b70e1919614417162d1fe2",
+    "path": "vocab.txt",
+    "sha256": "",
+    "size": 93939
+   }
+  ],
+  "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+  "revision": "8f23f0c03c8761650bdb5b40aaf3e40d2c15f1ce"
+ },
+ "qwen-customvoice-0.6b": {
+  "files": [
+   {
+    "git_sha1": "5e8d5fc100536984e3a89bd87ef08e59e322b29b",
+    "path": "config.json",
+    "sha256": "",
+    "size": 4908
+   },
+   {
+    "git_sha1": "1872b16d4535564abf2db5d6debe6cddd82b7f2e",
+    "path": "generation_config.json",
+    "sha256": "",
+    "size": 245
+   },
+   {
+    "git_sha1": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+    "path": "merges.txt",
+    "sha256": "",
+    "size": 1671839
+   },
+   {
+    "git_sha1": "",
+    "path": "model.safetensors",
+    "sha256": "bc3c7e785eb961179c25450d1acff03f839e0002f2f3a5aeb67b5735c0fa2adb",
+    "size": 1811626576
+   },
+   {
+    "git_sha1": "0525dd953bb9241912f7147666f0d535165d5d4f",
+    "path": "preprocessor_config.json",
+    "sha256": "",
+    "size": 127
+   },
+   {
+    "git_sha1": "06cc8dc4c5ec8a1929086b71b98c313020d9268b",
+    "path": "speech_tokenizer/config.json",
+    "sha256": "",
+    "size": 2336
+   },
+   {
+    "git_sha1": "ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd",
+    "path": "speech_tokenizer/configuration.json",
+    "sha256": "",
+    "size": 76
+   },
+   {
+    "git_sha1": "",
+    "path": "speech_tokenizer/model.safetensors",
+    "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+    "size": 682293092
+   },
+   {
+    "git_sha1": "ba40914f4f49ab98a8ca545d4892ef7291a39592",
+    "path": "speech_tokenizer/preprocessor_config.json",
+    "sha256": "",
+    "size": 234
+   },
+   {
+    "git_sha1": "6ff9fd60cc623bb54bbd603cbd418c97a11528d7",
+    "path": "tokenizer_config.json",
+    "sha256": "",
+    "size": 7344
+   },
+   {
+    "git_sha1": "4783fe10ac3adce15ac8f358ef5462739852c569",
+    "path": "vocab.json",
+    "sha256": "",
+    "size": 2776833
+   }
+  ],
+  "repo": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+  "revision": "85e237c12c027371202489a0ec509ded67b5e4b5"
+ },
+ "qwen-customvoice-1.7b": {
+  "files": [
+   {
+    "git_sha1": "95d74b20b7485f5dfa09d05988d6c606ec226811",
+    "path": "config.json",
+    "sha256": "",
+    "size": 4908
+   },
+   {
+    "git_sha1": "1872b16d4535564abf2db5d6debe6cddd82b7f2e",
+    "path": "generation_config.json",
+    "sha256": "",
+    "size": 245
+   },
+   {
+    "git_sha1": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+    "path": "merges.txt",
+    "sha256": "",
+    "size": 1671839
+   },
+   {
+    "git_sha1": "",
+    "path": "model.safetensors",
+    "sha256": "38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137",
+    "size": 3833402552
+   },
+   {
+    "git_sha1": "0525dd953bb9241912f7147666f0d535165d5d4f",
+    "path": "preprocessor_config.json",
+    "sha256": "",
+    "size": 127
+   },
+   {
+    "git_sha1": "06cc8dc4c5ec8a1929086b71b98c313020d9268b",
+    "path": "speech_tokenizer/config.json",
+    "sha256": "",
+    "size": 2336
+   },
+   {
+    "git_sha1": "ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd",
+    "path": "speech_tokenizer/configuration.json",
+    "sha256": "",
+    "size": 76
+   },
+   {
+    "git_sha1": "",
+    "path": "speech_tokenizer/model.safetensors",
+    "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+    "size": 682293092
+   },
+   {
+    "git_sha1": "ba40914f4f49ab98a8ca545d4892ef7291a39592",
+    "path": "speech_tokenizer/preprocessor_config.json",
+    "sha256": "",
+    "size": 234
+   },
+   {
+    "git_sha1": "6ff9fd60cc623bb54bbd603cbd418c97a11528d7",
+    "path": "tokenizer_config.json",
+    "sha256": "",
+    "size": 7344
+   },
+   {
+    "git_sha1": "4783fe10ac3adce15ac8f358ef5462739852c569",
+    "path": "vocab.json",
+    "sha256": "",
+    "size": 2776833
+   }
+  ],
+  "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+  "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe"
+ },
+ "qwen-voicedesign-1.7b": {
+  "files": [
+   {
+    "git_sha1": "2c2c027c574a85c0d5a5d48e3cfed1a8a051ff9d",
+    "path": "config.json",
+    "sha256": "",
+    "size": 4421
+   },
+   {
+    "git_sha1": "1872b16d4535564abf2db5d6debe6cddd82b7f2e",
+    "path": "generation_config.json",
+    "sha256": "",
+    "size": 245
+   },
+   {
+    "git_sha1": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+    "path": "merges.txt",
+    "sha256": "",
+    "size": 1671839
+   },
+   {
+    "git_sha1": "",
+    "path": "model.safetensors",
+    "sha256": "391e8db219f292c515297cdceeb43e4eae67cdde35fa57e79a6a8a532fca0522",
+    "size": 3833402552
+   },
+   {
+    "git_sha1": "0525dd953bb9241912f7147666f0d535165d5d4f",
+    "path": "preprocessor_config.json",
+    "sha256": "",
+    "size": 127
+   },
+   {
+    "git_sha1": "06cc8dc4c5ec8a1929086b71b98c313020d9268b",
+    "path": "speech_tokenizer/config.json",
+    "sha256": "",
+    "size": 2336
+   },
+   {
+    "git_sha1": "ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd",
+    "path": "speech_tokenizer/configuration.json",
+    "sha256": "",
+    "size": 76
+   },
+   {
+    "git_sha1": "",
+    "path": "speech_tokenizer/model.safetensors",
+    "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+    "size": 682293092
+   },
+   {
+    "git_sha1": "ba40914f4f49ab98a8ca545d4892ef7291a39592",
+    "path": "speech_tokenizer/preprocessor_config.json",
+    "sha256": "",
+    "size": 234
+   },
+   {
+    "git_sha1": "6ff9fd60cc623bb54bbd603cbd418c97a11528d7",
+    "path": "tokenizer_config.json",
+    "sha256": "",
+    "size": 7344
+   },
+   {
+    "git_sha1": "4783fe10ac3adce15ac8f358ef5462739852c569",
+    "path": "vocab.json",
+    "sha256": "",
+    "size": 2776833
+   }
+  ],
+  "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+ },
+ "qwen3-tts-0.6b": {
+  "files": [
+   {
+    "git_sha1": "4e923f500f5c3eeb78d44072e7049b28817c2e04",
+    "path": "config.json",
+    "sha256": "",
+    "size": 4494
+   },
+   {
+    "git_sha1": "1872b16d4535564abf2db5d6debe6cddd82b7f2e",
+    "path": "generation_config.json",
+    "sha256": "",
+    "size": 245
+   },
+   {
+    "git_sha1": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+    "path": "merges.txt",
+    "sha256": "",
+    "size": 1671839
+   },
+   {
+    "git_sha1": "",
+    "path": "model.safetensors",
+    "sha256": "180b3b10eb1c9f1b4db7806d5475bae3071c0243c299d49926bab1da3b6946f6",
+    "size": 1829344272
+   },
+   {
+    "git_sha1": "0525dd953bb9241912f7147666f0d535165d5d4f",
+    "path": "preprocessor_config.json",
+    "sha256": "",
+    "size": 127
+   },
+   {
+    "git_sha1": "06cc8dc4c5ec8a1929086b71b98c313020d9268b",
+    "path": "speech_tokenizer/config.json",
+    "sha256": "",
+    "size": 2336
+   },
+   {
+    "git_sha1": "ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd",
+    "path": "speech_tokenizer/configuration.json",
+    "sha256": "",
+    "size": 76
+   },
+   {
+    "git_sha1": "",
+    "path": "speech_tokenizer/model.safetensors",
+    "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+    "size": 682293092
+   },
+   {
+    "git_sha1": "ba40914f4f49ab98a8ca545d4892ef7291a39592",
+    "path": "speech_tokenizer/preprocessor_config.json",
+    "sha256": "",
+    "size": 234
+   },
+   {
+    "git_sha1": "6ff9fd60cc623bb54bbd603cbd418c97a11528d7",
+    "path": "tokenizer_config.json",
+    "sha256": "",
+    "size": 7344
+   },
+   {
+    "git_sha1": "4783fe10ac3adce15ac8f358ef5462739852c569",
+    "path": "vocab.json",
+    "sha256": "",
+    "size": 2776833
+   }
+  ],
+  "repo": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+  "revision": "5d83992436eae1d760afd27aff78a71d676296fc"
+ },
+ "qwen3-tts-1.7b": {
+  "files": [
+   {
+    "git_sha1": "81b57e8e790c07e8fa7f82d8bdfd7574d485c396",
+    "path": "config.json",
+    "sha256": "",
+    "size": 4494
+   },
+   {
+    "git_sha1": "1872b16d4535564abf2db5d6debe6cddd82b7f2e",
+    "path": "generation_config.json",
+    "sha256": "",
+    "size": 245
+   },
+   {
+    "git_sha1": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+    "path": "merges.txt",
+    "sha256": "",
+    "size": 1671839
+   },
+   {
+    "git_sha1": "",
+    "path": "model.safetensors",
+    "sha256": "38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c",
+    "size": 3857413744
+   },
+   {
+    "git_sha1": "0525dd953bb9241912f7147666f0d535165d5d4f",
+    "path": "preprocessor_config.json",
+    "sha256": "",
+    "size": 127
+   },
+   {
+    "git_sha1": "06cc8dc4c5ec8a1929086b71b98c313020d9268b",
+    "path": "speech_tokenizer/config.json",
+    "sha256": "",
+    "size": 2336
+   },
+   {
+    "git_sha1": "ab58e2eaf53cd14a1a2a7527d9261ceea93a24cd",
+    "path": "speech_tokenizer/configuration.json",
+    "sha256": "",
+    "size": 76
+   },
+   {
+    "git_sha1": "",
+    "path": "speech_tokenizer/model.safetensors",
+    "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+    "size": 682293092
+   },
+   {
+    "git_sha1": "ba40914f4f49ab98a8ca545d4892ef7291a39592",
+    "path": "speech_tokenizer/preprocessor_config.json",
+    "sha256": "",
+    "size": 234
+   },
+   {
+    "git_sha1": "6ff9fd60cc623bb54bbd603cbd418c97a11528d7",
+    "path": "tokenizer_config.json",
+    "sha256": "",
+    "size": 7344
+   },
+   {
+    "git_sha1": "4783fe10ac3adce15ac8f358ef5462739852c569",
+    "path": "vocab.json",
+    "sha256": "",
+    "size": 2776833
+   }
+  ],
+  "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "revision": "fd4b254389122332181a7c3db7f27e918eec64e3"
+ },
+ "tada-1b": {
+  "files": [
+   {
+    "git_sha1": "5466794f340ad961708c8e9705f32a51c274a0ed",
+    "path": "LICENSE",
+    "sha256": "",
+    "size": 7711
+   },
+   {
+    "git_sha1": "bbc9ff8c8b010ba43a910569f7e8f6fe35ae2643",
+    "path": "config.json",
+    "sha256": "",
+    "size": 1208
+   },
+   {
+    "git_sha1": "02373ed88235b08a58139b96da788b79e24ccae8",
+    "path": "generation_config.json",
+    "sha256": "",
+    "size": 121
+   },
+   {
+    "git_sha1": "a1eb093b85f5db9ee7c7816ae08a9ae4a270321a",
+    "path": "graphics/CER.png",
+    "sha256": "",
+    "size": 63819
+   },
+   {
+    "git_sha1": "de261015e604f0d0fbe416a7232d81d868d6ea29",
+    "path": "graphics/naturalness.png",
+    "sha256": "",
+    "size": 53822
+   },
+   {
+    "git_sha1": "a7530bcec02f26826d33fc62cfad4ca55043dab7",
+    "path": "graphics/real-time.png",
+    "sha256": "",
+    "size": 70781
+   },
+   {
+    "git_sha1": "b66c52c7f8b2f146f762cfffcc50ac2d855a4735",
+    "path": "graphics/speaker-sim.png",
+    "sha256": "",
+    "size": 57761
+   },
+   {
+    "git_sha1": "",
+    "path": "model.safetensors",
+    "sha256": "32063b83702a6a9f7527c1541b4e9adb24433f0b3563f4bd8345aebbb8282c39",
+    "size": 3922463244
+   }
+  ],
+  "repo": "HumeAI/tada-1b",
+  "revision": "39a987c813d70bc70587757c3ed82c6e9853077d"
+ }
+}

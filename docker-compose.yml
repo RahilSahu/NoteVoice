@@ -1,0 +1,152 @@
+name: notevoice
+
+# Shared hardening + log rotation. App containers drop every capability,
+# refuse privilege escalation, cap PIDs and keep their logs bounded so a long
+# running install cannot fill the host disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app: &app
+  image: notevoice:local
+  build:
+    context: .
+    args:
+      NOTEVOICE_ENGINE_EXTRAS: ${NOTEVOICE_ENGINE_EXTRAS:-local}
+  security_opt:
+    - "no-new-privileges:true"
+  cap_drop:
+    - ALL
+  pids_limit: 512
+  init: true
+  stop_grace_period: 30s
+  restart: unless-stopped
+  logging: *logging
+  networks: [internal]
+
+services:
+  engine:
+    <<: *app
+    command: ["engine"]
+    environment:
+      NOTEVOICE_ENGINE_HOST: 0.0.0.0
+      NOTEVOICE_ENGINE_PORT: "17494"
+      NOTEVOICE_ENGINE_TOKEN: ${NOTEVOICE_ENGINE_TOKEN:?set NOTEVOICE_ENGINE_TOKEN in .env}
+      NOTEVOICE_DATA_DIR: /data
+      NOTEVOICE_MODELS_DIR: /data/models
+      NOTEVOICE_ALLOW_MOCK: ${NOTEVOICE_ALLOW_MOCK:-true}
+      NOTEVOICE_TTS_ENGINE: ${NOTEVOICE_TTS_ENGINE:-kokoro}
+      NOTEVOICE_STT_MODEL: ${NOTEVOICE_STT_MODEL:-whisper-base}
+      NOTEVOICE_SUMMARY_PROVIDER: ${NOTEVOICE_SUMMARY_PROVIDER:-local}
+      NOTEVOICE_MAX_CONCURRENCY: ${NOTEVOICE_MAX_CONCURRENCY:-2}
+      NOTEVOICE_LOG_FORMAT: ${NOTEVOICE_LOG_FORMAT:-text}
+      NOTEVOICE_OLLAMA_URL: ${NOTEVOICE_OLLAMA_URL:-http://ollama:11434}
+      NOTEVOICE_OLLAMA_MODEL: ${NOTEVOICE_OLLAMA_MODEL:-qwen2.5:3b}
+      NOTEVOICE_OPENAI_BASE_URL: ${NOTEVOICE_OPENAI_BASE_URL:-}
+      NOTEVOICE_OPENAI_MODEL: ${NOTEVOICE_OPENAI_MODEL:-}
+      NOTEVOICE_OPENAI_API_KEY: ${NOTEVOICE_OPENAI_API_KEY:-local}
+      NOTEVOICE_NATIVE_LIB: /usr/local/lib/libnotevoice_audio.so
+      NOTEVOICE_WHISPER_CPP: ${NOTEVOICE_WHISPER_CPP:-whisper-cli}
+    volumes:
+      - notevoice-data:/data
+    mem_limit: ${NOTEVOICE_ENGINE_MEM:-8g}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:17494/health', timeout=3)",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  gateway:
+    <<: *app
+    command: ["gateway"]
+    environment:
+      NOTEVOICE_BIND: 0.0.0.0:17493
+      NOTEVOICE_DATA_DIR: /data
+      NOTEVOICE_UI_DIR: /app/ui
+      NOTEVOICE_ENGINE_URL: http://engine:17494
+      NOTEVOICE_ENGINE_TOKEN: ${NOTEVOICE_ENGINE_TOKEN:?set NOTEVOICE_ENGINE_TOKEN in .env}
+      NOTEVOICE_REQUIRE_AUTH: ${NOTEVOICE_REQUIRE_AUTH:-true}
+      NOTEVOICE_API_KEY: ${NOTEVOICE_API_KEY:-}
+      NOTEVOICE_API_KEYS: ${NOTEVOICE_API_KEYS:-}
+      NOTEVOICE_CORS_ORIGINS: ${NOTEVOICE_CORS_ORIGINS:-}
+      NOTEVOICE_RETENTION_DAYS: ${NOTEVOICE_RETENTION_DAYS:-0}
+      NOTEVOICE_MAX_UPLOAD_MB: ${NOTEVOICE_MAX_UPLOAD_MB:-512}
+      NOTEVOICE_REQUEST_TIMEOUT_SECS: ${NOTEVOICE_REQUEST_TIMEOUT_SECS:-600}
+      NOTEVOICE_LOG_FORMAT: ${NOTEVOICE_LOG_FORMAT:-text}
+      NOTEVOICE_ALLOW_MOCK: ${NOTEVOICE_ALLOW_MOCK:-true}
+      NOTEVOICE_TTS_ENGINE: ${NOTEVOICE_TTS_ENGINE:-kokoro}
+      NOTEVOICE_STT_MODEL: ${NOTEVOICE_STT_MODEL:-whisper-base}
+      NOTEVOICE_SUMMARY_PROVIDER: ${NOTEVOICE_SUMMARY_PROVIDER:-local}
+    ports:
+      # Loopback only. Put a TLS reverse proxy in front (profile "tls") before
+      # exposing this on a network.
+      - "127.0.0.1:${NOTEVOICE_PORT:-17493}:17493"
+    volumes:
+      - notevoice-data:/data
+    mem_limit: ${NOTEVOICE_GATEWAY_MEM:-1g}
+    depends_on:
+      engine:
+        condition: service_healthy
+    healthcheck:
+      # curl is not in the slim runtime image; python is.
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:17493/healthz', timeout=3)",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Optional local LLM for summaries and persona rewrites (never leaves the host).
+  #   docker compose --profile llm up -d
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    volumes:
+      - ollama-models:/root/.ollama
+    logging: *logging
+    networks: [internal]
+    restart: unless-stopped
+
+  # Optional HTTPS termination with an internal CA (or your own certificates).
+  #   NOTEVOICE_TLS_HOST=notevoice.lan docker compose --profile tls up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["tls"]
+    environment:
+      NOTEVOICE_TLS_HOST: ${NOTEVOICE_TLS_HOST:-notevoice.localhost}
+    ports:
+      - "${NOTEVOICE_TLS_PORT:-8443}:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging: *logging
+    networks: [internal]
+    depends_on:
+      gateway:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  notevoice-data:
+  ollama-models:
+  caddy-data:
+  caddy-config:
+
+networks:
+  internal:
+    driver: bridge

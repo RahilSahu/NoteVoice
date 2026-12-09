@@ -1,0 +1,17 @@
+# NVIDIA GPU for the engine (faster-whisper / CTranslate2 on CUDA 12).
+#
+# Needs the NVIDIA driver + NVIDIA Container Toolkit on the host and an image
+# built with the GPU libraries:
+#   NOTEVOICE_ENGINE_EXTRAS=local,gpu docker compose -f docker-compose.yml -f docker-compose.gpu.yml build
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+# Then install a faster-whisper model from Models (it runs on the GPU
+# automatically) and check `docker compose exec engine nvidia-smi`.
+services:
+  engine:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: ${NOTEVOICE_GPU_COUNT:-1}
+              capabilities: [gpu]

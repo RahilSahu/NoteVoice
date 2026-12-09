@@ -1,0 +1,36 @@
+[workspace]
+exclude = ["desktop/src-tauri", "upstream"]
+resolver = "2"
+members = [
+  "crates/notevoice-core",
+  "crates/notevoice-server",
+  "crates/notevoice-cli",
+]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2021"
+license = "MIT"
+# `as_chunks` (used by the PCM decoders) stabilised in Rust 1.88.
+rust-version = "1.88"
+
+[workspace.dependencies]
+anyhow = "1"
+axum = { version = "0.7", features = ["multipart", "macros"] }
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive", "env"] }
+futures = "0.3"
+getrandom = "0.4"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "stream"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+tokio-stream = "0.1"
+tower = "0.5"
+tower-http = { version = "0.5", features = ["fs", "cors", "trace", "compression-gzip"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+uuid = { version = "1", features = ["v4", "serde"] }

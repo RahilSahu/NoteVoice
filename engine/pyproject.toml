@@ -1,0 +1,53 @@
+[project]
+name = "notevoice-engine"
+version = "0.3.0"
+description = "NoteVoice.ai local inference engine: TTS, STT, diarization, summaries"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "numpy>=1.26",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+# Optional real model backends. The engine degrades gracefully without them;
+# the model hub downloads the weights they run.
+#   local — the offline, CPU-friendly set every install should have:
+#           whisper.cpp + faster-whisper + Parakeet STT, Kokoro + Piper TTS
+local = [
+  "kokoro-onnx>=0.4",
+  "piper-tts>=1.2",
+  "pywhispercpp>=1.3",
+  "faster-whisper>=1.0",
+  "onnx-asr>=0.6",
+  "soundfile>=0.12",
+]
+kokoro = ["kokoro-onnx>=0.4", "soundfile>=0.12"]
+whisper = ["faster-whisper>=1.0", "pywhispercpp>=1.3"]
+llm = ["llama-cpp-python>=0.3"]
+# NVIDIA GPUs (Linux): CUDA 12 + cuDNN 9 for faster-whisper / CTranslate2.
+# The container entrypoint puts these libraries on LD_LIBRARY_PATH.
+gpu = ["nvidia-cublas-cu12>=12.4", "nvidia-cudnn-cu12>=9,<10"]
+diarization = ["scipy>=1.11"]
+# PyTorch engines (Qwen3-TTS, Chatterbox, OmniVoice) are large and
+# GPU-specific; install them per the docs/MODELS.md instructions.
+
+[project.scripts]
+notevoice-engine = "notevoice_engine.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["notevoice_engine*"]
+
+[tool.setuptools.package-data]
+"notevoice_engine.hub" = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

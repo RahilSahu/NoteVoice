@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>NoteVoice records meetings and dictation on this Mac. Audio never leaves your computer.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>NoteVoice pastes dictated text into the app you are using.</string>
+</dict>
+</plist>

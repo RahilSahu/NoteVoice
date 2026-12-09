@@ -1,0 +1,43 @@
+# NoteVoice.ai — single workstation on Docker Desktop (Windows / macOS).
+#
+#   echo "NOTEVOICE_LOCAL_KEY=$(openssl rand -hex 24)" > .env    (PowerShell: see README)
+#   docker compose -f docker-compose.desktop.yml up -d
+#   open http://127.0.0.1:17493 and sign in once with NOTEVOICE_LOCAL_KEY
+#
+# Docker Desktop has no host networking, so requests reach the container from
+# its virtual network rather than loopback: a local key is required. The port
+# is published on 127.0.0.1 only — nothing on the LAN can reach it.
+name: notevoice-endpoint
+
+services:
+  notevoice:
+    image: ${NOTEVOICE_IMAGE:-notevoice:0.3.0}
+    build:
+      context: ../..
+      args:
+        NOTEVOICE_PRELOAD: ${NOTEVOICE_PRELOAD:-}
+    command: ["all"]
+    ports:
+      - "127.0.0.1:${NOTEVOICE_PORT:-17493}:17493"
+    environment:
+      NOTEVOICE_BIND: 0.0.0.0:17493
+      NOTEVOICE_REQUIRE_AUTH: "true"
+      NOTEVOICE_API_KEY: ${NOTEVOICE_LOCAL_KEY:?create .env with NOTEVOICE_LOCAL_KEY (see README)}
+      NOTEVOICE_OFFLINE: ${NOTEVOICE_OFFLINE:-false}
+      NOTEVOICE_HF_ENDPOINT: ${NOTEVOICE_HF_ENDPOINT:-}
+      HOME: /data/home
+      XDG_CACHE_HOME: /data/cache
+    volumes:
+      - data:/data
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      # exec: the speech runtime loads a shared library it unpacks into /tmp.
+      - /tmp:size=1g,mode=1777,exec
+    mem_limit: ${NOTEVOICE_MEM:-8g}
+    restart: unless-stopped
+
+volumes:
+  data:

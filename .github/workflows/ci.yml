@@ -1,0 +1,163 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: C++ audio core
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake g++
+          cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build native/build -j"$(nproc)"
+
+      - name: C++ tests
+        run: ./native/build/test_audio
+
+      - name: Rust tests
+        run: cargo test --workspace
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Python engine
+        run: |
+          python -m venv engine/.venv
+          engine/.venv/bin/pip install --quiet --upgrade pip
+          engine/.venv/bin/pip install --quiet -e "engine[dev]"
+
+      - name: Python tests
+        run: cd engine && .venv/bin/python -m pytest -q
+
+      - name: Console checks
+        run: node scripts/check-ui.mjs
+
+      - name: Docker file checks
+        run: |
+          python -m pip install --quiet pyyaml
+          python3 scripts/check-docker.py
+
+      - name: End-to-end smoke
+        env:
+          NOTEVOICE_NATIVE_LIB: ${{ github.workspace }}/native/build/libnotevoice_audio.so
+        run: bash scripts/smoke.sh
+
+  docker:
+    name: container build and boot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Docker file checks
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 scripts/check-docker.py
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: notevoice:local
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Boot the Compose stack
+        env:
+          NOTEVOICE_REQUIRE_AUTH: "false"
+        run: |
+          cp .env.example .env
+          sed -i "s|^NOTEVOICE_ENGINE_TOKEN=.*|NOTEVOICE_ENGINE_TOKEN=$(openssl rand -hex 32)|" .env
+          echo "NOTEVOICE_API_KEY=ci-compose-key" >> .env
+          docker compose up -d
+
+      - name: Probe the gateway and the engine
+        env:
+          NOTEVOICE_REQUIRE_AUTH: "false"
+        run: |
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:17493/healthz >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:17493/healthz
+          curl -fsS http://127.0.0.1:17493/ | grep -qi '<!doctype html'
+          # Requests from the host reach the container over Docker's network,
+          # not loopback, so they need a key — and are refused without one.
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:17493/api/v1/meetings)" = 401
+          curl -fsS -H 'Authorization: Bearer ci-compose-key' http://127.0.0.1:17493/api/v1/metrics | grep -q '^notevoice_'
+          docker compose exec -T engine python -c \
+            "import urllib.request; urllib.request.urlopen('http://127.0.0.1:17494/health', timeout=5)"
+
+      - name: Single-container mode boots too
+        env:
+          NOTEVOICE_REQUIRE_AUTH: "false"
+        run: |
+          docker compose down
+          docker run -d --name nv-single -p 127.0.0.1:17495:17493 \
+            -v nv-single:/data \
+            -e NOTEVOICE_ENGINE_TOKEN=ci-single-token \
+            -e NOTEVOICE_REQUIRE_AUTH=false \
+            notevoice:local
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:17495/healthz >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:17495/healthz
+          docker rm -f nv-single
+
+      - name: Organisation stack (HTTPS, per-user isolation, backup)
+        run: |
+          docker compose down
+          cd deploy/org
+          NOTEVOICE_IMAGE=notevoice:local ./install.sh --domain notevoice.localhost --tls internal --tier none --yes
+          B=https://notevoice.localhost
+          C="curl -s --resolve notevoice.localhost:443:127.0.0.1 --cacert notevoice-root-ca.crt"
+          $C $B/healthz | grep -q '"database"'
+          test "$($C -o /dev/null -w '%{http_code}' $B/api/v1/meetings)" = 401
+          ALICE=$(docker compose exec -T gateway notevoice keys create alice@ci.example | grep -oE 'nv_[a-f0-9]+')
+          BOB=$(docker compose exec -T gateway notevoice keys create bob@ci.example | grep -oE 'nv_[a-f0-9]+')
+          MID=$($C -H "Authorization: Bearer $ALICE" -H 'content-type: application/json' \
+                -d '{"title":"private"}' $B/api/v1/meetings | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          test "$($C -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $ALICE" $B/api/v1/meetings/$MID)" = 200
+          test "$($C -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BOB" $B/api/v1/meetings/$MID)" = 404
+          test "$($C -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $BOB" $B/api/v1/keys)" = 403
+          docker compose run --rm -T backup python /app/backup.py
+          ls backups/notevoice-*.tar.gz
+          docker compose down -v
+
+      - name: Container logs
+        if: failure()
+        run: |
+          docker compose logs --no-color || true
+          (cd deploy/org && docker compose logs --no-color) || true
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v || true

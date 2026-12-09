@@ -1,0 +1,75 @@
+# NoteVoice.ai organisation server — HTTPS front door.
+#
+# NOTEVOICE_TLS selects how certificates are obtained (set in .env):
+#   internal   Caddy's own CA (default; distribute its root, see README)
+#   acme       public Let's Encrypt / ZeroSSL certificate — the domain must
+#              resolve to this server and ports 80/443 must be reachable
+#   files      your organisation's certificate: put notevoice.crt (full chain)
+#              and notevoice.key in ./certs
+{
+	admin off
+	# Clients' own X-Forwarded-For headers are NOT trusted: Caddy replaces
+	# the header with the real peer address. If a load balancer sits in front,
+	# add its address here:  servers { trusted_proxies static 10.0.0.5/32 }
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), geolocation=(), microphone=(self)"
+		-Server
+		-Via
+	}
+}
+
+(gateway) {
+	encode zstd gzip
+	# Uploads (meeting recordings, dubbing videos) can be large; the gateway
+	# enforces its own NOTEVOICE_MAX_UPLOAD_MB on top of this ceiling.
+	request_body {
+		max_size {$NOTEVOICE_MAX_BODY:4GB}
+	}
+	# Live transcription (WebSocket) and progress events (SSE) must stream.
+	reverse_proxy gateway:17493 {
+		flush_interval -1
+		transport http {
+			read_timeout 1800s
+			write_timeout 1800s
+		}
+	}
+	import security_headers
+	log {
+		output stdout
+		# JSON access log without secrets: API keys passed as ?token= on GET
+		# media links and Authorization/Cookie headers are removed.
+		format filter {
+			wrap json
+			request>uri query {
+				delete token
+				delete key
+			}
+			request>headers>Authorization delete
+			request>headers>Cookie delete
+		}
+	}
+}
+
+(tls_internal) {
+	tls internal
+}
+
+(tls_acme) {
+	# Public certificate via ACME; the email receives expiry notices.
+	tls {$NOTEVOICE_ACME_EMAIL}
+}
+
+(tls_files) {
+	tls /certs/notevoice.crt /certs/notevoice.key
+}
+
+{$NOTEVOICE_DOMAIN:notevoice.localhost} {
+	import tls_{$NOTEVOICE_TLS:internal}
+	import gateway
+}

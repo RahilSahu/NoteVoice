@@ -1,0 +1,200 @@
+# NoteVoice.ai — organisation server.
+#
+#   ./install.sh                     first-time setup (writes .env, builds, starts)
+#   docker compose up -d             start / update
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+#                                    use an NVIDIA GPU for transcription
+#   docker compose --profile ollama up -d   also run Ollama for summaries
+#
+# Layout:  Caddy (HTTPS, :443) → gateway (API + console + MCP) → engine
+# Only Caddy publishes ports. Every user gets their own API key; with
+# NOTEVOICE_ISOLATE_USERS=true each key sees only its own meetings, voices,
+# captures, stories, calendar and dubs (admin keys see everything).
+name: notevoice-org
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+x-app: &app
+  image: ${NOTEVOICE_IMAGE:-notevoice:0.3.0}
+  build:
+    context: ../..
+    args:
+      NOTEVOICE_ENGINE_EXTRAS: ${NOTEVOICE_ENGINE_EXTRAS:-local}
+      NOTEVOICE_PRELOAD: ${NOTEVOICE_PRELOAD:-}
+      PYTHON_IMAGE: ${NOTEVOICE_PYTHON_IMAGE:-python:3.12-slim}
+      RUST_IMAGE: ${NOTEVOICE_RUST_IMAGE:-rust:1-slim-bookworm}
+      UBUNTU_IMAGE: ${NOTEVOICE_UBUNTU_IMAGE:-ubuntu:24.04}
+  security_opt:
+    - "no-new-privileges:true"
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs:
+    - /tmp:size=2g,mode=1777
+  pids_limit: 1024
+  init: false # the image runs tini
+  stop_grace_period: 60s
+  restart: unless-stopped
+  logging: *logging
+
+x-engine-env: &engine-env
+  NOTEVOICE_ENGINE_HOST: 0.0.0.0
+  NOTEVOICE_ENGINE_PORT: "17494"
+  NOTEVOICE_ENGINE_TOKEN: ${NOTEVOICE_ENGINE_TOKEN:?run ./install.sh or set NOTEVOICE_ENGINE_TOKEN in .env}
+  NOTEVOICE_DATA_DIR: /data
+  NOTEVOICE_MODELS_DIR: /data/models
+  NOTEVOICE_ALLOW_MOCK: "false"
+  NOTEVOICE_OFFLINE: ${NOTEVOICE_OFFLINE:-false}
+  NOTEVOICE_ALLOW_MODEL_DOWNLOAD: ${NOTEVOICE_ALLOW_MODEL_DOWNLOAD:-1}
+  NOTEVOICE_HF_ENDPOINT: ${NOTEVOICE_HF_ENDPOINT:-}
+  NOTEVOICE_TTS_ENGINE: ${NOTEVOICE_TTS_ENGINE:-kokoro}
+  NOTEVOICE_STT_MODEL: ${NOTEVOICE_STT_MODEL:-whisper-base}
+  NOTEVOICE_SUMMARY_PROVIDER: ${NOTEVOICE_SUMMARY_PROVIDER:-local}
+  NOTEVOICE_MAX_CONCURRENCY: ${NOTEVOICE_MAX_CONCURRENCY:-4}
+  NOTEVOICE_OLLAMA_URL: ${NOTEVOICE_OLLAMA_URL:-http://ollama:11434}
+  NOTEVOICE_OLLAMA_MODEL: ${NOTEVOICE_OLLAMA_MODEL:-qwen2.5:3b}
+  NOTEVOICE_EXTRA_CA_FILE: ${NOTEVOICE_EXTRA_CA_FILE:-}
+  HTTPS_PROXY: ${HTTPS_PROXY:-}
+  NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,gateway,engine,ollama}
+  NOTEVOICE_LOG_FORMAT: json
+  # The root filesystem is read-only: caches live on the data volume.
+  HOME: /data/home
+  XDG_CACHE_HOME: /data/cache
+  HF_HOME: /data/cache/huggingface
+
+services:
+  engine:
+    <<: *app
+    command: ["engine"]
+    environment: *engine-env
+    # Speech runtimes (eSpeak NG via espeakng-loader) unpack a shared library
+    # into /tmp and load it, so the engine's /tmp must allow exec. The gateway
+    # keeps the default noexec /tmp.
+    tmpfs:
+      - /tmp:size=2g,mode=1777,exec
+    volumes:
+      - data:/data
+      - ./ca:/ca:ro
+    networks: [backend]
+    mem_limit: ${NOTEVOICE_ENGINE_MEM:-16g}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:17494/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+
+  gateway:
+    <<: *app
+    command: ["gateway"]
+    environment:
+      NOTEVOICE_BIND: 0.0.0.0:17493
+      NOTEVOICE_DATA_DIR: /data
+      NOTEVOICE_UI_DIR: /app/ui
+      NOTEVOICE_ENGINE_URL: http://engine:17494
+      NOTEVOICE_ENGINE_TOKEN: ${NOTEVOICE_ENGINE_TOKEN:?run ./install.sh or set NOTEVOICE_ENGINE_TOKEN in .env}
+      # Organisation posture: every request needs a key; users are isolated.
+      NOTEVOICE_REQUIRE_AUTH: "true"
+      NOTEVOICE_ISOLATE_USERS: ${NOTEVOICE_ISOLATE_USERS:-true}
+      NOTEVOICE_API_KEY: ${NOTEVOICE_ADMIN_KEY:?run ./install.sh or set NOTEVOICE_ADMIN_KEY in .env}
+      # Only Caddy (fixed address below) may tell the gateway a client's IP.
+      NOTEVOICE_TRUSTED_PROXIES: ${NOTEVOICE_CADDY_IP:-172.31.250.10}
+      NOTEVOICE_CORS_ORIGINS: ${NOTEVOICE_CORS_ORIGINS:-}
+      NOTEVOICE_RETENTION_DAYS: ${NOTEVOICE_RETENTION_DAYS:-0}
+      NOTEVOICE_MAX_UPLOAD_MB: ${NOTEVOICE_MAX_UPLOAD_MB:-1024}
+      NOTEVOICE_MAX_DUB_UPLOAD_MB: ${NOTEVOICE_MAX_DUB_UPLOAD_MB:-4096}
+      NOTEVOICE_REQUEST_TIMEOUT_SECS: ${NOTEVOICE_REQUEST_TIMEOUT_SECS:-900}
+      NOTEVOICE_ALLOW_MOCK: "false"
+      NOTEVOICE_TTS_ENGINE: ${NOTEVOICE_TTS_ENGINE:-kokoro}
+      NOTEVOICE_STT_MODEL: ${NOTEVOICE_STT_MODEL:-whisper-base}
+      NOTEVOICE_SUMMARY_PROVIDER: ${NOTEVOICE_SUMMARY_PROVIDER:-local}
+      NOTEVOICE_LOG_FORMAT: json
+      # For `docker compose exec gateway notevoice …` (admin CLI).
+      NOTEVOICE_URL: http://127.0.0.1:17493
+    volumes:
+      - data:/data
+    networks: [frontend, backend]
+    mem_limit: ${NOTEVOICE_GATEWAY_MEM:-2g}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:17493/healthz', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  caddy:
+    image: ${NOTEVOICE_CADDY_IMAGE:-caddy:2-alpine}
+    environment:
+      NOTEVOICE_DOMAIN: ${NOTEVOICE_DOMAIN:?set NOTEVOICE_DOMAIN in .env}
+      NOTEVOICE_TLS: ${NOTEVOICE_TLS:-internal}
+      NOTEVOICE_ACME_EMAIL: ${NOTEVOICE_ACME_EMAIL:-}
+    ports:
+      - "${NOTEVOICE_HTTP_PORT:-80}:80"
+      - "${NOTEVOICE_HTTPS_PORT:-443}:443"
+      - "${NOTEVOICE_HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - "no-new-privileges:true"
+    networks:
+      frontend:
+        ipv4_address: ${NOTEVOICE_CADDY_IP:-172.31.250.10}
+    depends_on:
+      gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  # Nightly consistent SQLite snapshot + copy of voice samples, kept for
+  # NOTEVOICE_BACKUP_DAYS days in ./backups (mount it on your backup target).
+  backup:
+    <<: *app
+    command: ["python", "/app/backup.py", "--loop"]
+    environment:
+      NOTEVOICE_DATA_DIR: /data
+      NOTEVOICE_BACKUP_DIR: /backups
+      NOTEVOICE_BACKUP_DAYS: ${NOTEVOICE_BACKUP_DAYS:-14}
+      NOTEVOICE_BACKUP_AT: ${NOTEVOICE_BACKUP_AT:-02:30}
+    volumes:
+      - data:/data
+      - ./backups:/backups
+      - ./backup.py:/app/backup.py:ro
+    network_mode: none
+    healthcheck:
+      disable: true
+    mem_limit: 512m
+
+  # Optional local LLM server for summaries (never leaves the host).
+  ollama:
+    image: ${NOTEVOICE_OLLAMA_IMAGE:-ollama/ollama:latest}
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+    networks: [backend]
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  data:
+  caddy-data:
+  caddy-config:
+  ollama:
+
+networks:
+  # Caddy ↔ gateway. Only Caddy publishes ports. Change the subnet if it
+  # overlaps your LAN (and NOTEVOICE_CADDY_IP with it).
+  frontend:
+    ipam:
+      config:
+        - subnet: ${NOTEVOICE_FRONTEND_SUBNET:-172.31.250.0/24}
+  # gateway ↔ engine (and Ollama). Not published; the engine still has
+  # egress for model downloads and cloud LLMs unless NOTEVOICE_OFFLINE=true.
+  backend:

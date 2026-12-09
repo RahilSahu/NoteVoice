@@ -1,0 +1,47 @@
+# NoteVoice.ai — single workstation ("endpoint") in Docker, Linux hosts.
+#
+#   docker compose up -d        then open http://127.0.0.1:17493
+#
+# Everything runs in one container on this machine and listens on loopback
+# only (host networking), so no API key is needed and nothing is reachable
+# from the network. The browser records the microphone and uploads to the
+# container. For Docker Desktop on Windows/macOS use docker-compose.desktop.yml.
+name: notevoice-endpoint
+
+services:
+  notevoice:
+    image: ${NOTEVOICE_IMAGE:-notevoice:0.3.0}
+    build:
+      context: ../..
+      args:
+        NOTEVOICE_PRELOAD: ${NOTEVOICE_PRELOAD:-}
+    command: ["all"]
+    network_mode: host
+    environment:
+      NOTEVOICE_BIND: 127.0.0.1:${NOTEVOICE_PORT:-17493}
+      NOTEVOICE_ENGINE_HOST: 127.0.0.1
+      NOTEVOICE_ENGINE_PORT: ${NOTEVOICE_ENGINE_PORT:-17494}
+      NOTEVOICE_REQUIRE_AUTH: "false"
+      # Start offline: models come from the image (NOTEVOICE_PRELOAD), a model
+      # pack, or by switching offline mode off in Models.
+      NOTEVOICE_OFFLINE: ${NOTEVOICE_OFFLINE:-false}
+      NOTEVOICE_HF_ENDPOINT: ${NOTEVOICE_HF_ENDPOINT:-}
+      HOME: /data/home
+      XDG_CACHE_HOME: /data/cache
+    volumes:
+      - data:/data
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      # exec: the speech runtime loads a shared library it unpacks into /tmp.
+      - /tmp:size=1g,mode=1777,exec
+    mem_limit: ${NOTEVOICE_MEM:-8g}
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  data:

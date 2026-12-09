@@ -1,0 +1,29 @@
+# NoteVoice.ai — HTTPS termination for `docker compose --profile tls up -d`.
+#
+# `tls internal` issues certificates from a local Caddy CA: nothing leaves the
+# host. Replace it with `tls /certs/notevoice.pem /certs/notevoice.key` (and
+# mount those files) when you have certificates from your own authority.
+
+{
+	admin off
+	auto_https disable_redirects
+}
+
+{$NOTEVOICE_TLS_HOST:notevoice.localhost} {
+	tls internal
+	encode gzip
+
+	# Long-lived media/SSE responses must not be buffered.
+	reverse_proxy gateway:17493 {
+		flush_interval -1
+		transport http {
+			read_timeout 900s
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}

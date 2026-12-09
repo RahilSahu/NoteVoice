@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The console is a plain web page served by the embedded gateway on loopback; it gets no Tauri commands.",
+  "windows": ["main"],
+  "permissions": []
+}

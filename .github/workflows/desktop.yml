@@ -1,0 +1,145 @@
+name: Desktop release
+
+# Builds the NoteVoice desktop installers on each OS:
+#   Linux   .deb + .AppImage      Windows  .msi + NSIS .exe      macOS  .dmg (arm64 + x64)
+# Push a tag like v0.3.0 to publish a draft GitHub release, or run manually.
+# Signing is optional: set TAURI_SIGNING_PRIVATE_KEY (updater), APPLE_* and
+# WINDOWS_CERTIFICATE* secrets to sign; unsigned builds still install.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: macos-14
+            target: aarch64-apple-darwin
+          - os: macos-13
+            target: x86_64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libxdo-dev libasound2-dev \
+            libssl-dev patchelf file
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Freeze the engine sidecar (Linux, macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python -m pip install "./engine[local]"
+          python scripts/build-engine-sidecar.py --target ${{ matrix.target }}
+
+      # Windows ships the official embeddable CPython + Windows wheels as an
+      # app resource (no PyInstaller, no antivirus false positives on a packed exe).
+      - name: Build the embedded engine (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: python scripts/build-windows-engine.py
+
+      - name: Smoke-test the embedded engine (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $py = "desktop/src-tauri/engine-windows/python.exe"
+          & $py -c "import notevoice_engine, onnxruntime, ctranslate2, kokoro_onnx, piper, pywhispercpp; print('imports ok')"
+          $env:NOTEVOICE_ENGINE_PORT = "27494"
+          $env:NOTEVOICE_DATA_DIR = "$env:RUNNER_TEMP\nv"
+          $engine = Start-Process -FilePath $py -ArgumentList "-m","notevoice_engine" -PassThru -NoNewWindow
+          $ok = $false
+          foreach ($i in 1..60) {
+            Start-Sleep -Seconds 2
+            try { Invoke-RestMethod http://127.0.0.1:27494/health | Out-Null; $ok = $true; break } catch {}
+          }
+          Stop-Process -Id $engine.Id -Force
+          if (-not $ok) { throw "embedded engine did not answer /health" }
+          Write-Host "embedded engine healthy"
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Build installers
+        working-directory: desktop/src-tauri
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cargo tauri build --target ${{ matrix.target }} --bundles nsis,msi
+          else
+            cargo tauri build --target ${{ matrix.target }}
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notevoice-${{ matrix.target }}
+          path: |
+            desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.deb
+            desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.AppImage
+            desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.msi
+            desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*-setup.exe
+            desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.dmg
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Checksums
+        run: |
+          cd dist
+          find . -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.msi' -o -name '*.exe' -o -name '*.dmg' \) \
+            -exec sha256sum {} + | sed 's#  ./[^/]*/#  #' > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            dist/**/*.deb
+            dist/**/*.AppImage
+            dist/**/*.msi
+            dist/**/*-setup.exe
+            dist/**/*.dmg
+            dist/SHA256SUMS.txt
