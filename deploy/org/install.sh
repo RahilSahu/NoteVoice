@@ -59,9 +59,23 @@ else
   say "Keeping existing .env"
 fi
 mkdir -p certs ca backups
-# The containers run as uid 10001; backups are written by them.
-chmod 700 backups 2>/dev/null || true
-if [ "$(id -u)" = 0 ]; then chown 10001:10001 backups; fi
+# The containers run as uid 10001; backups are written by them, so the
+# backups directory must belong to that uid. Running install.sh as a
+# non-root user (the normal case, and how CI runs it) used to skip the
+# chown entirely, leaving a root-owned or user-owned 700 directory the
+# backup container could not write to.
+if ! chown 10001:10001 backups 2>/dev/null; then
+  if command -v sudo >/dev/null 2>&1; then
+    sudo chown 10001:10001 backups || true
+  fi
+fi
+if [ "$(stat -c %u backups 2>/dev/null || echo x)" != "10001" ]; then
+  # Last resort: group/other write so the backup container can write.
+  chmod 777 backups 2>/dev/null || true
+  say "WARNING: could not chown backups to uid 10001; made it world-writable so backups can run"
+else
+  chmod 700 backups 2>/dev/null || true
+fi
 
 # Read .env, but let variables already set by the caller win — the same
 # precedence docker compose applies (e.g. NOTEVOICE_IMAGE=registry/x ./install.sh).

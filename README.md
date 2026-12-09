@@ -103,6 +103,19 @@ studio). Both upstream codebases are included in `upstream/` for reference.
 Quickest start on Windows: run **`NoteVoice_0.3.0_x64-setup.exe`**. When it
 opens, follow the setup screen to download the starter models.
 
+**Docker quick start:** `./scripts/docker-up.sh` generates `.env`, builds
+the image, starts the stack and prints your key. Or run the
+single-container mode directly:
+
+```bash
+docker build -t notevoice:0.3.0 .
+docker run -d --name notevoice -p 127.0.0.1:17493:17493 \
+  -e NOTEVOICE_API_KEY=<your key> -v notevoice-data:/data notevoice:0.3.0
+```
+
+Then open **http://127.0.0.1:17493** and sign in with the key. Full setup
+options are in [INSTALL.md](INSTALL.md).
+
 ---
 
 ## Status
