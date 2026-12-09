@@ -79,6 +79,7 @@ else
   # directory to verify a backup landed.
   chmod 755 backups 2>/dev/null || true
 fi
+echo "DEBUG after chown block: $(stat -c '%a %u %g' backups)"
 
 # Read .env, but let variables already set by the caller win — the same
 # precedence docker compose applies (e.g. NOTEVOICE_IMAGE=registry/x ./install.sh).
@@ -101,6 +102,7 @@ fi
 
 say "Starting NoteVoice"
 docker compose up -d
+echo "DEBUG after compose up: $(stat -c '%a %u %g' backups)"
 for _ in $(seq 1 90); do
   state=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q gateway)" 2>/dev/null || echo starting)
   [ "$state" = healthy ] && break
