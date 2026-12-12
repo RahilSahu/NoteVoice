@@ -6,6 +6,8 @@ cloud.**
 
 Version 0.3.0 · MIT licence · Windows, macOS, Linux, Docker
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/rahilsahu-notevoice-fqy26k?v=8dc799c96cc16ce1c800e94b36b80a24)](https://m8ven.ai/mcp/rahilsahu-notevoice-fqy26k?s=readme)
+
 NoteVoice combines two open-source projects into one product and extends both:
 [Meetily](https://github.com/Zackriya-Solutions/meetily) (AI meeting
 assistant) and [Voicebox](https://github.com/jamiepine/voicebox) (local voice
