@@ -61,6 +61,7 @@ fn tool_definitions() -> Vec<Value> {
     vec![
         json!({
             "name": "notevoice_speak",
+            "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
             "description": "Synthesise speech with a local voice profile and return the generation id. Audio never leaves the host.",
             "inputSchema": {
                 "type": "object",
@@ -75,6 +76,7 @@ fn tool_definitions() -> Vec<Value> {
         }),
         json!({
             "name": "notevoice_transcribe",
+            "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false },
             "description": "Transcribe base64 audio with the local whisper engine and store it as a capture.",
             "inputSchema": {
                 "type": "object",
@@ -88,6 +90,7 @@ fn tool_definitions() -> Vec<Value> {
         }),
         json!({
             "name": "notevoice_list_captures",
+            "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "description": "List recent dictation captures (transcripts).",
             "inputSchema": {
                 "type": "object",
@@ -96,11 +99,13 @@ fn tool_definitions() -> Vec<Value> {
         }),
         json!({
             "name": "notevoice_list_profiles",
+            "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "description": "List available voice profiles and their languages.",
             "inputSchema": { "type": "object", "properties": {} }
         }),
         json!({
             "name": "notevoice_search_meetings",
+            "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "description": "Full-text search across meeting titles, notes and transcripts.",
             "inputSchema": {
                 "type": "object",
@@ -110,6 +115,7 @@ fn tool_definitions() -> Vec<Value> {
         }),
         json!({
             "name": "notevoice_summarize",
+            "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true },
             "description": "Generate (or regenerate) a meeting summary and action items with the local model.",
             "inputSchema": {
                 "type": "object",
@@ -122,6 +128,7 @@ fn tool_definitions() -> Vec<Value> {
         }),
         json!({
             "name": "notevoice_list_actions",
+            "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "description": "Open (or all) action items across every meeting, with owner, due date and meeting.",
             "inputSchema": {
                 "type": "object",
@@ -130,6 +137,7 @@ fn tool_definitions() -> Vec<Value> {
         }),
         json!({
             "name": "notevoice_upcoming_meetings",
+            "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "description": "Upcoming meetings from the locally imported calendar (.ics), next N days.",
             "inputSchema": {
                 "type": "object",
@@ -138,6 +146,7 @@ fn tool_definitions() -> Vec<Value> {
         }),
         json!({
             "name": "notevoice_redact",
+            "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "description": "Replace personal data and secrets (emails, phones, cards, IDs, keys, tokens) in text with placeholders. Local, deterministic.",
             "inputSchema": {
                 "type": "object",
@@ -150,21 +159,25 @@ fn tool_definitions() -> Vec<Value> {
         }),
         json!({
             "name": "notevoice_readiness",
+            "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "description": "Whether speech, transcription, dictation and writing help can run, and which model fixes each.",
             "inputSchema": { "type": "object", "properties": {} }
         }),
         json!({
             "name": "notevoice_list_models",
+            "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "description": "Installed local models (speech, transcription, LLM) and whether offline mode is on.",
             "inputSchema": { "type": "object", "properties": {} }
         }),
         json!({
             "name": "notevoice_dub_status",
+            "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "description": "Dubbing projects with their progress (lines translated, voiced, needing fixes, exports).",
             "inputSchema": { "type": "object", "properties": {} }
         }),
         json!({
             "name": "notevoice_get_transcript",
+            "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
             "description": "Return the full timestamped transcript of a meeting.",
             "inputSchema": {
                 "type": "object",
@@ -539,4 +552,42 @@ fn text_result(value: &Value) -> Value {
 
 fn internal(error: impl std::fmt::Display) -> (i64, String) {
     (-32603, error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::tool_definitions;
+
+    #[test]
+    fn every_tool_carries_all_four_annotation_hints() {
+        let tools = tool_definitions();
+        assert_eq!(tools.len(), 13);
+        for tool in &tools {
+            let annotations = tool
+                .get("annotations")
+                .unwrap_or_else(|| panic!("{} has no annotations", tool["name"]));
+            for hint in [
+                "readOnlyHint",
+                "destructiveHint",
+                "idempotentHint",
+                "openWorldHint",
+            ] {
+                assert!(
+                    annotations[hint].is_boolean(),
+                    "{} missing boolean {hint}",
+                    tool["name"]
+                );
+            }
+        }
+        let by_name = |name: &str| {
+            tools
+                .iter()
+                .find(|t| t["name"] == name)
+                .unwrap()["annotations"]
+                .clone()
+        };
+        assert_eq!(by_name("notevoice_list_profiles")["readOnlyHint"], true);
+        assert_eq!(by_name("notevoice_speak")["readOnlyHint"], false);
+        assert_eq!(by_name("notevoice_summarize")["openWorldHint"], true);
+    }
 }

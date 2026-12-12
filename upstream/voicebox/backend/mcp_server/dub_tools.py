@@ -176,6 +176,7 @@ def register_dub_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_dub_start",
+        annotations={"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False},
         description=(
             "Start dubbing a local video or audio file into one or more languages. "
             "`path` is an absolute path on this machine (loopback callers only). "
@@ -268,6 +269,7 @@ def register_dub_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_dub_status",
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "State of a dub project: the stage running now and its progress, each language's "
             "translation, takes and issues, readiness problems with a fix hint, and every exported file. "
@@ -280,6 +282,7 @@ def register_dub_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_dub_get_lines",
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "The project's lines: timing, source text and, for `language`, the translation, take and fit "
             "state with any issues. `format` \"srt\" returns subtitles instead. "
@@ -314,6 +317,7 @@ def register_dub_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_dub_export",
+        annotations={"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False},
         description=(
             "Export a dub: \"mp4\" (video copied unchanged, the dub as the default language-tagged track), "
             "\"wav\", \"srt\", \"vtt\" or \"txt\". `output_path` is an absolute file or folder "

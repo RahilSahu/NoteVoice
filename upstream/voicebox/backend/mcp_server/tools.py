@@ -41,6 +41,7 @@ def register_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_speak",
+        annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
         description=(
             "Speak text in a Voicebox voice profile. Returns a generation id "
             "the caller can poll at /generate/{id}/status. Audio plays on the "
@@ -124,6 +125,7 @@ def register_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_transcribe",
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "Transcribe an audio clip to text using Voicebox's local Whisper. "
             "Pass exactly one of `audio_base64` (bytes as base64) or "
@@ -189,6 +191,7 @@ def register_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_list_captures",
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "List recent voice captures (dictations, recordings, uploads) "
             "with their transcripts. Most-recent first."
@@ -217,6 +220,7 @@ def register_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_list_profiles",
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "List available voice profiles (both cloned voices and presets). "
             "Use the returned `name` with voicebox_speak(profile=...)."

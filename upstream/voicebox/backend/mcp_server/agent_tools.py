@@ -171,6 +171,7 @@ def register_agent_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_list_voices",
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "List saved voice profiles (cloned, designed, preset) and the built-in preset voices of the "
             "Kokoro and Qwen CustomVoice engines. Entries with source 'profile' work as voicebox_speak(profile=...). "
@@ -203,6 +204,7 @@ def register_agent_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_list_languages",
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "List the languages Voicebox can speak, with the TTS engines that support each, the codes a "
             "voice profile accepts, and the transcription languages Whisper knows."
@@ -233,6 +235,7 @@ def register_agent_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_health",
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "Check whether Voicebox is ready: version, compute device, and per-capability readiness "
             "(tts, stt, llm) with the downloaded and loaded models and a hint when something is missing. "
@@ -270,6 +273,7 @@ def register_agent_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_capabilities",
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "Return the server's capability document (the same JSON as GET /.well-known/voicebox): the "
             "OpenAI-compatible endpoints, the MCP URL, the auth mode, and the supported models and formats."
@@ -282,6 +286,7 @@ def register_agent_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_describe_voice",
+        annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "Preview how Voicebox reads a voice description before designing it: returns the gender, age, "
             "pitch, pace, accent and tone it finds, plus tips for anything missing. Saves nothing."
@@ -299,6 +304,7 @@ def register_agent_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_design_voice",
+        annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         description=(
             "Create a new voice from a text description (no audio needed) and save it as a voice profile. "
             "Use the returned `name` with voicebox_speak(profile=...). The first generation needs the "
@@ -336,6 +342,7 @@ def register_agent_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="voicebox_clone_voice",
+        annotations={"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False},
         description=(
             "Clone a voice from a reference clip and save it as a voice profile. Pass exactly one of "
             "`audio_base64` or `audio_path` (absolute path, loopback callers only). A clean 5 to 30 second "

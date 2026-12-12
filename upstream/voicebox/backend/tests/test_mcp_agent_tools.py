@@ -104,6 +104,20 @@ async def test_tools_list_keeps_original_four_first_and_adds_new_tools(mcp):
         assert tool.description
 
 
+async def test_every_tool_carries_all_four_annotation_hints(mcp):
+    async with Client(mcp) as client:
+        listed = await client.list_tools()
+    assert len(listed) == len(ORIGINAL_TOOLS + NEW_TOOLS + DUB_TOOLS)
+    for tool in listed:
+        assert tool.annotations is not None, tool.name
+        for hint in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+            assert getattr(tool.annotations, hint) is not None, (tool.name, hint)
+    by_name = {t.name: t.annotations for t in listed}
+    assert by_name["voicebox_clone_voice"].destructiveHint is True
+    assert by_name["voicebox_list_voices"].readOnlyHint is True
+    assert by_name["voicebox_speak"].readOnlyHint is False
+
+
 async def test_original_tool_schemas_are_unchanged(mcp):
     async with Client(mcp) as client:
         schemas = {t.name: t.inputSchema for t in await client.list_tools()}
